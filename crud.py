@@ -7,7 +7,7 @@ app = FastAPI()
 
 todos =[]
 
-class Todo(BaseModel):
+class Todo(BaseModel): #BaseModel means this class uses Pydantic's validation features.
     id:int
     title:str
     completed:bool
