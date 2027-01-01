@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import create_engine, Column, Integer, String, Boolean
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
 
@@ -66,4 +66,59 @@ def create_todo(title:str, db :Session= Depends(get_db)):
     return {
         "message": "Todo Created",
         "data": todo
+    }
+
+#read all dataa
+
+
+@app.get("/todos")
+def get_todos(db:Session= Depends(get_db)):
+    todos =db.query(Todo).all()
+
+    return{
+        "Total":len(todos),
+        "data":todos
+    }
+
+@app.get("/todos/{todo_id}")
+def get_todo(todo_id:int, db:Session=Depends(get_db)):
+    todo = db.query(Todo).filter(Todo.id== todo_id).first()
+
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not found")
+    return todo
+
+#update
+@app.put("/todos/{todo_id}")
+def update_todo(todo_id:int ,title:str,db:Session=Depends(get_db)):
+    todo= db.query(Todo).filter(Todo.id == todo_id).first()
+
+    if not todo:
+        raise HTTPException(status_code=404, detail="Todo not Found")
+
+    todo.title= title
+
+    db.commit()
+    db.refresh(todo)
+
+    return {
+        "message": "todo updated",
+        "data":todo
+
+    }
+
+#delete
+
+@app.delete("/todos/{todo_id}")
+def delete_todo(todo_id:int,db :Session=Depends(get_db)):
+    todo = db.query(Todo).filter(Todo.id== todo_id).first()
+
+    if not todo:
+          raise HTTPException(status_code=404, detail="Todo not Found")
+
+    db.delete(todo)
+    db.commit()    
+
+    return {
+        "message":"todo delete"
     }
